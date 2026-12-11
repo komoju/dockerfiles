@@ -1,6 +1,6 @@
 ---
 name: update-ruby-version
-description: Add a new Ruby version to the rails-base and rails-buildpack build workflows. Replaces the existing entry with the same major.minor in both .github/workflows/build-rails-base.yml and .github/workflows/build-rails-buildpack.yml using freshly verified linux/amd64 image digests, adds the new version to .github/workflows/rebuild-images.yml, and appends the replaced (old) version to the historical lists in README.md.
+description: Add a new Ruby version to the rails-base and rails-buildpack build workflows. Replaces the existing entry with the same major.minor in both .github/workflows/build-rails-base.yml and .github/workflows/build-rails-buildpack.yml using freshly verified linux/amd64 image digests, replaces the old version with the new one in .github/workflows/rebuild-images.yml, and updates the README's multi-stage example when it uses the replaced version.
 ---
 
 # Update Ruby Version
@@ -9,7 +9,7 @@ Use this skill to add a new Ruby version to the build workflows in this reposito
 
 ## When to use
 
-When the user asks to add, build, or update a Ruby version (e.g. "add Ruby 3.4.10", "update to Ruby 4.0.5", "build Ruby 3.3.12"). The skill handles the full mechanical change across three workflow files and the README.
+When the user asks to add, build, or update a Ruby version (e.g. "add Ruby 3.4.10", "update to Ruby 4.0.5", "build Ruby 3.3.12"). The skill handles the full mechanical change across three workflow files.
 
 ## Steps
 
@@ -75,7 +75,7 @@ If a request fails with a 404, stop and tell the user the tag does not exist yet
 
 ### 3. Update `.github/workflows/build-rails-base.yml`
 
-Read the file. Find the matrix entry whose `ruby:` value starts with `<major_minor>.` — for example, to add `3.4.10` you replace the entry for `3.4.9`. Capture that old version string so you can later append it to the README.
+Read the file. Find the matrix entry whose `ruby:` value starts with `<major_minor>.` — for example, to add `3.4.10` you replace the entry for `3.4.9`. Capture that old version string for the later steps.
 
 Replace the entry in-place. The format must remain exactly:
 
@@ -87,7 +87,7 @@ Replace the entry in-place. The format must remain exactly:
 
 Edit the entry in-place, preserving the surrounding format, indentation (10 spaces before `- ruby:`, 12 spaces before the other two keys), and inline comment exactly as shown.
 
-If no matrix entry matches the `major_minor`, stop and ask the user how to proceed (this means a brand-new minor line is being introduced — the skill's "replace" behavior doesn't apply, and the user should decide whether to add a fifth matrix entry instead).
+If no matrix entry matches the `major_minor`, stop and ask the user how to proceed (this means a brand-new minor line is being introduced — the skill's "replace" behavior doesn't apply, and the user should decide whether to add a third matrix entry instead).
 
 ### 4. Update `.github/workflows/build-rails-buildpack.yml`
 
@@ -97,35 +97,28 @@ Same procedure as step 3, but:
 - The inline comment reads `# bookworm for linux/amd64` (no "slim")
 - Use the buildpack digest from step 2
 
-### 5. Update `README.md`
+### 5. Update `.github/workflows/rebuild-images.yml`
 
-The README has two `Older …` sections — one under `# rails-base` and one under `# rails-buildpack`. In each section, append the **old version** (the one that was just replaced in the workflow) to the matching `# Ruby <major_minor>` block, preserving the existing ordering and indentation.
-
-- Under `## Older base images`, add the line `public.ecr.aws/degica/rails-base:<old-version>` to the `# Ruby <major_minor>` block.
-- Under `## Older buildpacks`, add the line `public.ecr.aws/degica/rails-buildpack:<old-version>` to the `# Ruby <major_minor>` block.
-
-Each list is in ascending version order; insert at the end of its block (before the next blank line / next `# Ruby …` header). If the `# Ruby <major_minor>` block does not exist yet in the README, create it in the correct major-then-minor sorted position.
-
-Both URLs use the same `<old-version>` — do **not** add the new version to the README, only the version it replaced.
-
-### 6. Update `.github/workflows/rebuild-images.yml`
-
-This workflow rebuilds every published image when a security fix needs to be layered on top of them, so it must list each new version as soon as it is published. Add two matrix entries for the **new version**, one per repository:
+This workflow rebuilds the currently supported images when a security fix needs to be layered on top of them, so it must list each new version as soon as it is published. It should hold one entry per repository for each version in the build matrices:
 
 ```yaml
           - { repository: rails-base, tag: '<version>' }
           - { repository: rails-buildpack, tag: '<version>' }
 ```
 
-Insert each entry into its repository's group, keeping the list in ascending version order. Do not remove the replaced version; its published image still needs to be rebuilt. If the replaced version is missing from either group, add it too.
+Replace the replaced (old) version's entry in each repository's group with the new version, keeping the list in ascending version order. The workflow only rebuilds the versions currently in the build matrices.
+
+### 6. Update `README.md`
+
+The README only mentions the supported versions, so don't list old ones there. If its multi-stage example uses the replaced (old) version in its `rails-buildpack` or `rails-base` tag, change both tags to the new version.
 
 ### 7. Report back
 
-Summarize in 2–3 lines: which version was added, which version it replaced, and the three workflow files plus the README that were updated. Remind the user to open a PR titled along the lines of "Build docker image for Ruby `<version>`" — that matches the existing commit-message convention in `git log`.
+Summarize in 2–3 lines: which version was added, which version it replaced, and the files that were updated. Remind the user to open a PR titled along the lines of "Build docker image for Ruby `<version>`" — that matches the existing commit-message convention in `git log`.
 
 ## Notes
 
-- The matrix in each build workflow currently holds exactly four entries (one per supported `MAJOR.MINOR` line). The skill preserves that — it replaces, it does not append.
+- The matrix in each build workflow currently holds exactly two entries (one per supported `MAJOR.MINOR` line: 3.4 and 4.0). The skill preserves that — it replaces, it does not append.
 - Digests for older entries in the workflow are **not** refreshed. Docker Hub tags are mutable, so the digest captured at the time of an earlier PR may no longer match the live tag — that's expected; leave it alone.
 - Some older entries pin a multi-arch index digest from before this skill required `linux/amd64` digests. Leave them as they are; only new entries must use the verified `linux/amd64` digest from step 2.
 - The `folder` value (`3.x` or `4.x`) corresponds to a real directory under `rails-base/` and `rails-buildpack/`. If the user requests a version whose `<major>.x` folder does not exist, stop and tell them — adding a new major needs new Dockerfiles, which is out of scope for this skill.
