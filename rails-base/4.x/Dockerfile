@@ -20,7 +20,7 @@ RUN apt-get update \
       wkhtmltopdf \
       xvfb \
       xauth \
-      default-libmysqlclient-dev \
+      libmariadb3 \
       libxslt1.1 \
       libxml2 \
       libjemalloc2 \
