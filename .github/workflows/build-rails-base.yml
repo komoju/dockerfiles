@@ -27,6 +27,9 @@ jobs:
           - ruby: '4.0.10'
             folder: '4.x' # slim bookworm for linux/amd64
             tag: '4.0.10-slim-bookworm@sha256:a280bf6cdedd52dab929a96a874a562b8642807ee090d100d8478c6540b99b89'
+          - ruby: '4.1.0-preview2'
+            folder: '4.x' # slim bookworm for linux/amd64
+            tag: '4.1.0-preview2-slim-bookworm@sha256:2198c2c9785603c41124eb00073583e53458d26592c60d05400d7e32b753d56a'
     runs-on: ubuntu-latest
     steps:
       - name: Setup Docker Buildx
