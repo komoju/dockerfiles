@@ -24,8 +24,10 @@ jobs:
         include:
           - { repository: rails-base, tag: '3.4.13' }
           - { repository: rails-base, tag: '4.0.10' }
+          - { repository: rails-base, tag: '4.1.0-preview2' }
           - { repository: rails-buildpack, tag: '3.4.13' }
           - { repository: rails-buildpack, tag: '4.0.10' }
+          - { repository: rails-buildpack, tag: '4.1.0-preview2' }
     runs-on: ubuntu-latest
     env:
       IMAGE: public.ecr.aws/degica/${{ matrix.repository }}
