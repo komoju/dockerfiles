@@ -80,5 +80,5 @@ rm -rf "$HOME/.cache/gem"
 SH
 # End of temporary fix for CVE-2026-33210.
 
-ENV LANG C.UTF-8
-ENV LC_ALL C.UTF-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
