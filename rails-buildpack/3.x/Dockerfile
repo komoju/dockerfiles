@@ -42,5 +42,5 @@ RUN curl -sL https://deb.nodesource.com/setup_lts.x | bash - \
    && rm -rf /var/lib/apt/lists/*
 RUN npm install -g yarn
 
-ENV LANG C.UTF-8
-ENV LC_ALL C.UTF-8
+ENV LANG=C.UTF-8
+ENV LC_ALL=C.UTF-8
